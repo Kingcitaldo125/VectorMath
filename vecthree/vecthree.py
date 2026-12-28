@@ -49,6 +49,29 @@ def dot(vec3one, vec3two):
 	#return round(h,4)
 	return h
 
+def projection(vec3one, vec3two):
+	'''Project vec3one onto vec3two.
+
+	Return -1 for mismatched dimensions and None for a zero target.
+	'''
+	if len(vec3one) != len(vec3two):
+		return -1
+
+	# Rescale the target before squaring to avoid overflow and underflow.
+	largest = max((abs(x) for x in vec3two), default=0)
+	if largest == 0:
+		return None
+	direction = [x / largest for x in vec3two]
+	products = [x * y for x, y in zip(vec3one, direction)]
+	length_squared = dot(direction, direction)
+	# Sum accurately even when large terms cancel, scaling only if needed.
+	try:
+		factor = math.fsum(products) / length_squared
+	except OverflowError:
+		limit = max(map(abs, products))
+		factor = math.fsum(p / limit for p in products) / length_squared * limit
+	return scale(direction, factor)
+
 def cross(vec3one, vec3two):
 	'''Return the cross product of two vector 3s'''
 	if len(vec3one) != len(vec3two) or len(vec3one) != 3:
