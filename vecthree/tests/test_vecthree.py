@@ -1,3 +1,5 @@
+import pytest
+
 from vecthree import vecthree as v3
 
 def test_add_pass1():
@@ -161,6 +163,38 @@ def test_dot_pass_two():
     assert v3.dot([-900,-456,-2],[-2,-456,-900]) == 211536
     assert v3.dot([-50,4,7],[-7,-4,-5]) == 299
     assert v3.dot([123,456,789],[-789,-456,-123]) == -402030
+
+def test_projection_direction():
+    a = [3, 1, 4]
+    b = [2, 2, 0]
+    assert v3.projection(a, b) == [2, 2, 0]
+    assert v3.projection(b, a) == pytest.approx([12/13, 4/13, 16/13])
+    assert a == [3, 1, 4]
+    assert b == [2, 2, 0]
+
+def test_projection_parallel_and_orthogonal():
+    assert v3.projection([-1, 0, 0], [1, 0, 0]) == [-1, 0, 0]
+    assert v3.projection([1, -1, 0], [1, 1, 0]) == [0, 0, 0]
+    assert v3.projection([0, 0, 0], [1, 2, 3]) == [0, 0, 0]
+
+def test_projection_is_independent_of_target_scale():
+    for factor in (1, -2, 1e-200, 1e200):
+        target = v3.scale([-2, -1, 2], factor)
+        assert v3.projection([4, -2, 0], target) == pytest.approx([4/3, 2/3, -4/3])
+
+def test_projection_large_parallel_vector():
+    a = [1e308, 1e308, 1e308]
+    assert v3.projection(a, [1, 1, 1]) == pytest.approx(a)
+
+def test_projection_cancellation():
+    assert v3.projection([10**17, 3, -10**17], [1, 1, 1]) == pytest.approx([1, 1, 1])
+    large = 1.7e308
+    expected = [large * (n / 21) for n in (20, 10, 5)]
+    assert v3.projection([large, large, -large], [4, 2, 1]) == pytest.approx(expected)
+
+def test_projection_invalid_target():
+    assert v3.projection([1, 2, 3], [0, 0, 0]) is None
+    assert v3.projection([1, 2, 3], [1, 2]) == -1
 
 def test_cross_pass_one():
     '''
