@@ -129,6 +129,9 @@ def test_normalize_pass():
     assert v3.magnitude(v3.normalize([1,-1,1])) <= 1
     assert v3.magnitude(v3.normalize([-1,-2,-3])) <= 1
     assert v3.magnitude(v3.normalize([-5,-5,-5])) <= 1
+    assert v3.normalize([10,-8,0]) == [0.78087,-0.62469,0.0]
+    assert v3.normalize([]) == []
+    assert v3.normalize(iter([3,4])) == [0.75]
 
 def test_dot_pass_one():
     '''
